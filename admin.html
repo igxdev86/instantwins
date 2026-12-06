@@ -189,7 +189,7 @@ function esc(x){const d=document.createElement('div');d.textContent=x;return d.i
 const s=sess(); if(!s){location.href='signin.html';}
 let _g=null; function guard(){ if(_g)return _g; _g=(async()=>{ try{ const me=await api('/api/auth',{action:'me',token:s.token});
   if(!me.is_admin){$('gate').textContent='This account is not an admin.';return false;} $('console').style.display='';return true; }catch(e){$('gate').textContent=e.message;return false;} })(); return _g; }
-function showTab(){ let h=(location.hash||'#overview').slice(1); if(h.indexOf('user=')===0){ loadUser(decodeURIComponent(h.slice(5))); h='user'; } document.querySelectorAll('.ap').forEach(p=>p.style.display=p.id==='ap-'+h?'':'none'); document.querySelectorAll('.atabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h)); window.scrollTo(0,0); }
+function showTab(){ let h=(location.hash||'#overview').slice(1); if(h.indexOf('user=')===0){ const r=decodeURIComponent(h.slice(5)); setTimeout(()=>loadUser(r),0); h='user'; } document.querySelectorAll('.ap').forEach(p=>p.style.display=p.id==='ap-'+h?'':'none'); document.querySelectorAll('.atabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h)); window.scrollTo(0,0); }
 window.addEventListener('hashchange',showTab);
 (function(){
 
@@ -282,6 +282,7 @@ async function loadUser(ref){ const box=$('uprof'); box.innerHTML='<p class="m">
   $('upCredit').onclick=()=>{ $('crRef').value=d.email; location.hash='#users'; setTimeout(()=>{ $('crAmt').focus(); $('crAmt').scrollIntoView(); },50); };
   const cl=$('upClose'); if(cl) cl.onclick=()=>{ $('clRef').value=d.email; location.hash='#users'; setTimeout(()=>{ $('clWhy').focus(); $('clWhy').scrollIntoView(); },50); };
 }
+window.loadUser=loadUser;
 async function loadUsers(){
   const u=await api('/api/admin',{action:'users',token:s.token});
   $('users').innerHTML=u.length?u.map(x=>'<a class="row ulink" href="#user='+x.id+'"><span><b>'+esc(x.name)+'</b> <span class="m">'+esc(x.email)+' \u00b7 joined '+new Date(x.joined).toLocaleDateString()+'</span></span><span class="mono">'+fmtp(x.balance_p)+' <i class="chev">\u203a</i></span></a>').join(''):'<span class="m" style="color:var(--soft)">No users yet.</span>';
