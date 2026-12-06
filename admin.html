@@ -18,6 +18,10 @@
 <div class="ap" id="ap-revenue">
   <div class="panel"><h2>Revenue &amp; activity</h2><div id="stats"></div></div>
 </div>
+<div class="ap" id="ap-user">
+  <p class="lead" style="margin:0 0 10px"><a href="#users" style="color:var(--cyan)">&larr; All players</a></p>
+  <div id="uprof"><p class="m">Loading&hellip;</p></div>
+</div>
 <div class="ap" id="ap-users">
   <div class="panel"><h2>Sign in as a player</h2><p class="lead">Opens their account in this browser. To come back, sign in as yourself again (or use the test accounts user1&ndash;user5@instantwins.co.uk, password 123456).</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><div style="flex:2;min-width:160px"><label>Account no. / email</label><input id="asRef" placeholder="user1@instantwins.co.uk" autocomplete="off"></div><button class="btn lime" id="asGo" style="margin:0">Sign in as</button></div><div class="err" id="asErr"></div></div>
@@ -185,7 +189,7 @@ function esc(x){const d=document.createElement('div');d.textContent=x;return d.i
 const s=sess(); if(!s){location.href='signin.html';}
 let _g=null; function guard(){ if(_g)return _g; _g=(async()=>{ try{ const me=await api('/api/auth',{action:'me',token:s.token});
   if(!me.is_admin){$('gate').textContent='This account is not an admin.';return false;} $('console').style.display='';return true; }catch(e){$('gate').textContent=e.message;return false;} })(); return _g; }
-function showTab(){ const h=(location.hash||'#overview').slice(1); document.querySelectorAll('.ap').forEach(p=>p.style.display=p.id==='ap-'+h?'':'none'); document.querySelectorAll('.atabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h)); window.scrollTo(0,0); }
+function showTab(){ let h=(location.hash||'#overview').slice(1); if(h.indexOf('user=')===0){ loadUser(decodeURIComponent(h.slice(5))); h='user'; } document.querySelectorAll('.ap').forEach(p=>p.style.display=p.id==='ap-'+h?'':'none'); document.querySelectorAll('.atabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h)); window.scrollTo(0,0); }
 window.addEventListener('hashchange',showTab);
 (function(){
 
@@ -257,9 +261,30 @@ async function loadStats(){
 })();
 (function(){
 
+
+const UP=p=>p==null?'—':fmtp(p); const UD=d=>d?new Date(d).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—'; const ago=d=>{ if(!d)return 'never'; const h=(Date.now()-new Date(d))/36e5; return h<1?Math.round(h*60)+' min ago':h<48?Math.round(h)+' h ago':Math.round(h/24)+' days ago'; };
+async function loadUser(ref){ const box=$('uprof'); box.innerHTML='<p class="m">Loading…</p>'; let d; try{ d=await api('/api/admin',{action:'user',token:s.token,ref}); }catch(e){ box.innerHTML='<p class="err">'+esc(e.message)+'</p>'; return; }
+  const flags=[]; if(d.closed_at)flags.push('<span class="flag bad">Closed '+new Date(d.closed_at).toLocaleDateString()+(d.close_reason?' · '+esc(d.close_reason):'')+'</span>'); if(d.excluded_until&&new Date(d.excluded_until)>new Date())flags.push('<span class="flag bad">On a break until '+new Date(d.excluded_until).toLocaleDateString()+'</span>'); if(d.is_admin)flags.push('<span class="flag">Admin</span>'); if(d.marketing_ok)flags.push('<span class="flag ok">Marketing opt-in</span>'); if(!d.publish_wins)flags.push('<span class="flag">Wins not published</span>'); if(d.ref_code)flags.push('<span class="flag">via '+esc(d.ref_code)+'</span>'); if(d.age<18)flags.push('<span class="flag bad">UNDER 18?</span>');
+  const net=(d.spent_p||0)-(d.won_p||0);
+  const tile=(k,v,c)=>'<div class="tile"><span class="tile-k">'+k+'</span><span class="tile-v'+(c?' '+c:'')+'">'+v+'</span></div>';
+  const maxD=Math.max(1,...(d.daily||[]).map(x=>Math.max(x.spent_p,x.won_p)));
+  const days=[]; for(let i=29;i>=0;i--){ const dt=new Date(Date.now()-i*864e5); const key=dt.toISOString().slice(0,10); const r=(d.daily||[]).find(x=>x.d===key)||{spent_p:0,won_p:0}; days.push('<div class="dbar" title="'+key+': spent '+fmtp(r.spent_p)+', won '+fmtp(r.won_p)+'"><i style="height:'+Math.round(100*r.spent_p/maxD)+'%"></i><b style="height:'+Math.round(100*r.won_p/maxD)+'%"></b></div>'); }
+  box.innerHTML='<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h2 style="margin:0">'+esc(d.name||'(no name)')+'</h2><p class="m" style="margin:4px 0 0">'+esc(d.email)+' · '+esc(d.acct_no||'')+' · age '+(d.age||'?')+(d.county?' · '+esc(d.county):'')+'</p><p class="m" style="margin:4px 0 0">Joined '+UD(d.joined)+' · last active '+ago(d.last_active)+' · '+d.sessions_30d+' sign-ins in 30 days</p><p style="margin:8px 0 0">'+flags.join(' ')+'</p></div>'
+    +'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn lime" id="upAs">Sign in as</button><button class="btn ghost" id="upMail">Email</button><button class="btn ghost" id="upCredit">Credit</button>'+(d.closed_at?'':'<button class="btn" id="upClose" style="background:var(--pink);color:#fff">Close</button>')+'</div></div></div>'
+    +'<div class="panel"><h2>Money</h2><div class="tiles">'+tile('Balance',UP(d.balance_p),'lime')+tile('Deposited',UP(d.deposited_p))+tile('Spent on tickets',UP(d.spent_p))+tile('Won',UP(d.won_p),'lime')+tile('Net to site',(net>=0?'+':'−')+fmtp(Math.abs(net)),net>=0?'':'pink')+tile('Withdrawn',UP(d.withdrawn_p))+tile('Withdrawal pending',UP(d.withdraw_pending_p))+tile('Manual credits',UP(d.credits_p))+'</div></div>'
+    +'<div class="panel"><h2>Play</h2><div class="tiles">'+tile('Tickets',d.tickets)+tile('Unrevealed',d.unrevealed)+tile('Winning tickets',d.winning_tickets)+tile('Biggest win',UP(d.biggest_win_p),'lime')+tile('Purchases',d.buys)+tile('Days played',d.days_active)+tile('Free entries',d.free_entries)+tile('Welcome tickets',d.welcome_tickets?'yes':'no')+'</div><p class="m" style="margin:10px 0 0">First buy '+UD(d.first_buy)+' · last buy '+UD(d.last_buy)+'</p>'
+    +'<h3 style="margin:16px 0 6px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)">Last 30 days — <span style="color:var(--pink)">spent</span> / <span style="color:var(--lime)">won</span></h3><div class="dbars">'+days.join('')+'</div></div>'
+    +'<div class="panel"><h2>Safer play</h2><div class="tiles">'+tile('Daily limit',d.daily_limit_p==null?'none':UP(d.daily_limit_p))+tile('Monthly limit',d.monthly_limit_p==null?'none':UP(d.monthly_limit_p))+tile('Spent today',UP(d.spent_today_p),d.daily_limit_p!=null&&d.spent_today_p>=d.daily_limit_p?'pink':'')+tile('Spent 30 days',UP(d.spent_30d_p))+tile('Pending limit change',d.pending_limit_p==null?'—':UP(d.pending_limit_p))+tile('Support messages',d.messages)+'</div></div>'
+    +'<div class="panel"><h2>Payments</h2>'+((d.cards||[]).length?d.cards.map(c=>'<div class="row"><span>Card '+esc(c.ref)+' <span class="m">'+UD(c.at)+'</span></span><span class="mono">'+fmtp(c.amount_p)+' · '+esc(c.status)+'</span></div>').join(''):'<p class="m">No card payments.</p>')+((d.withdrawals||[]).length?d.withdrawals.map(w=>'<div class="row"><span>Withdrawal #'+w.id+' <span class="m">'+UD(w.at)+' · '+esc(w.name||'')+' …'+esc(w.last4||'')+'</span></span><span class="mono">'+fmtp(w.amount_p)+' · '+esc(w.status)+'</span></div>').join(''):'<p class="m" style="margin-top:8px">No withdrawals.</p>')+'</div>'
+    +'<div class="panel"><h2>Ledger <span class="m">(last 60)</span></h2>'+((d.ledger||[]).length?d.ledger.map(l=>'<div class="row"><span>'+esc(l.reason)+' <span class="m">'+UD(l.at)+'</span></span><span class="mono" style="color:'+(l.delta_p>0?'var(--lime)':l.delta_p<0?'var(--pink)':'var(--soft)')+'">'+(l.delta_p>0?'+':'')+fmtp(l.delta_p)+'</span></div>').join(''):'<p class="m">Nothing yet.</p>')+'</div>';
+  $('upAs').onclick=()=>{ $('asRef').value=d.email; location.hash='#users'; setTimeout(()=>$('asGo').click(),50); };
+  $('upMail').onclick=()=>{ location.hash='#support'; setTimeout(()=>{ const t=$('cmpTo'); if(t){ t.value=d.email; t.scrollIntoView(); } },80); };
+  $('upCredit').onclick=()=>{ $('crRef').value=d.email; location.hash='#users'; setTimeout(()=>{ $('crAmt').focus(); $('crAmt').scrollIntoView(); },50); };
+  const cl=$('upClose'); if(cl) cl.onclick=()=>{ $('clRef').value=d.email; location.hash='#users'; setTimeout(()=>{ $('clWhy').focus(); $('clWhy').scrollIntoView(); },50); };
+}
 async function loadUsers(){
   const u=await api('/api/admin',{action:'users',token:s.token});
-  $('users').innerHTML=u.length?u.map(x=>'<div class="row"><span><b>'+esc(x.name)+'</b> <span class="m">'+esc(x.email)+' \u00b7 joined '+new Date(x.joined).toLocaleDateString()+'</span></span><span class="mono">'+fmtp(x.balance_p)+'</span></div>').join(''):'<span class="m" style="color:var(--soft)">No users yet.</span>';
+  $('users').innerHTML=u.length?u.map(x=>'<a class="row ulink" href="#user='+x.id+'"><span><b>'+esc(x.name)+'</b> <span class="m">'+esc(x.email)+' \u00b7 joined '+new Date(x.joined).toLocaleDateString()+'</span></span><span class="mono">'+fmtp(x.balance_p)+' <i class="chev">\u203a</i></span></a>').join(''):'<span class="m" style="color:var(--soft)">No users yet.</span>';
 }
 (async()=>{ if(await guard()){loadUsers();} })();
 
