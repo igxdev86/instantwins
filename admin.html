@@ -1,6 +1,6 @@
-<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Admin — InstantWins.co.uk</title><meta name="description" content="InstantWins admin console"><meta name="robots" content="noindex"><link rel="canonical" href="https://instantwins.co.uk/admin.html"><link rel="icon" href="favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="favicon.ico?v=3" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0B0B10"><link rel="stylesheet" href="c2.css"></head><body>
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Admin — InstantWins.co.uk</title><meta name="description" content="InstantWins admin console"><meta name="robots" content="noindex"><link rel="canonical" href="https://instantwins.co.uk/admin.html"><link rel="icon" href="favicon.svg?v=3" type="image/svg+xml"><link rel="icon" href="favicon.ico?v=3" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0B0B10"><link rel="stylesheet" href="c2.css"><style>.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:600px){.row2{grid-template-columns:1fr}}.ap .btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.ap .btns .btn{margin:0}.article{line-height:1.65;margin-top:8px}.article p{margin:0 0 14px}.article h2,.article h3{margin:20px 0 8px}.article a{color:var(--orange);text-decoration:underline}.tbl{width:100%;border-collapse:collapse;font-size:.9rem}.tbl th,.tbl td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}#ap-content select,#ap-content input{width:100%;box-sizing:border-box}</style></head><body>
 <header class="top"><div class="wrap"><a class="brand" href="index.html"><i><svg viewBox="0 0 24 24" fill="none" stroke="#1A0A00" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></i><span class="bt" data-t="INSTANTWINS">INSTANTWINS</span></a>
-<div class="hr"><div class="bank" id="bankBox"></div></div></div></header><main class="wrap"><div class="legal"><h1 style="margin-bottom:10px">Admin</h1><div class="err" id="gate"></div><div id="console" style="display:none"><nav class="atabs"><a href="#overview">Overview</a><a href="#revenue">Revenue</a><a href="#users">Users</a><a href="#payments">Payments</a><a href="#postal">Postal</a><a href="#support">Support</a><a href="#affiliates">Affiliates</a><a href="#outreach">Outreach</a><a href="#announce">Broadcast</a></nav>
+<div class="hr"><div class="bank" id="bankBox"></div></div></div></header><main class="wrap"><div class="legal"><h1 style="margin-bottom:10px">Admin</h1><div class="err" id="gate"></div><div id="console" style="display:none"><nav class="atabs"><a href="#overview">Overview</a><a href="#revenue">Revenue</a><a href="#users">Users</a><a href="#payments">Payments</a><a href="#postal">Postal</a><a href="#support">Support</a><a href="#affiliates">Affiliates</a><a href="#outreach">Outreach</a><a href="#announce">Broadcast</a><a href="#content">Content</a></nav>
 <div class="ap" id="ap-overview">
   <div class="panel"><h2>Million Round</h2><div id="milBox"><p class="lead">Loading…</p></div></div><p class="lead">Live highlights. Tap any tile for the full breakdown.</p>
   <div class="tiles" id="tiles">
@@ -155,6 +155,33 @@
   </div>
 </div>
 
+<div class="ap" id="ap-content">
+  <div class="panel"><h2>Content studio</h2>
+    <p class="lead">Draft a ready-to-publish article &mdash; a news piece, a growth feature, an explainer on how prize draws work &mdash; with one natural link back to the homepage. Hand the HTML or Markdown to bloggers and magazine sites to repost as-is. Every draft is saved to the library below.</p>
+    <div class="row2">
+      <div><label>Type of piece</label><select id="ctKind"><option value="news">News piece (launch / announcement)</option><option value="growth">Growth of InstantWins (business feature)</option><option value="explainer">How prize draws work (explainer)</option><option value="founder">Founder story</option><option value="data">Odds &amp; data piece</option><option value="listicle">Checklist listicle</option><option value="howto">How to enter for free by post</option><option value="opinion">Opinion column</option></select></div>
+      <div><label>Written for</label><select id="ctOutlet"><option>a UK online magazine</option><option>a regional news site (Wales)</option><option>a business / startup news site</option><option>a competitions &amp; giveaways blog</option><option>a personal finance blog</option><option>a tech / product blog</option><option>a gaming industry trade site</option></select></div>
+    </div>
+    <div class="row2">
+      <div><label>Tone</label><select id="ctTone"><option>straight news</option><option>warm feature</option><option>plain-English explainer</option><option>sceptical consumer journalism</option><option>punchy opinion</option></select></div>
+      <div><label>Length</label><select id="ctWords"><option value="400">Short (~400 words)</option><option value="650" selected>Standard (~650 words)</option><option value="1000">Long (~1,000 words)</option><option value="1400">Feature (~1,400 words)</option></select></div>
+    </div>
+    <div><label>Angle or headline idea (optional)</label><input id="ctAngle" placeholder="e.g. Welsh start-up puts its whole prize list online before selling a ticket"></div>
+    <div class="row2">
+      <div><label>Link anchor text</label><input id="ctAnchor" value="InstantWins.co.uk"></div>
+      <div><label>Link URL</label><input id="ctUrl" value="https://instantwins.co.uk/"></div>
+    </div>
+    <div><label>Anything else to include (optional)</label><input id="ctExtra" placeholder="e.g. mention the £10,000 End Prize Draw closing 31 January"></div>
+    <div class="btns"><button class="btn lime slim" id="ctGo">Generate article</button><span class="muted" id="ctBusy"></span></div>
+    <div class="err" id="ctErr"></div>
+  </div>
+  <div class="panel" id="ctOut" style="display:none">
+    <h2 id="ctTitle"></h2><p class="lead" id="ctStand"></p>
+    <div class="btns"><button class="btn ghost slim" data-copy="html">Copy HTML</button><button class="btn ghost slim" data-copy="md">Copy Markdown</button><button class="btn ghost slim" data-copy="txt">Copy plain text</button><button class="btn ghost slim" id="ctMail">Email me a copy</button><button class="btn ghost slim" id="ctAgain">Rewrite (new variant)</button><span class="muted" id="ctMsg"></span></div>
+    <div class="article" id="ctBody"></div>
+  </div>
+  <div class="panel"><h2>Library</h2><p class="lead">Saved drafts. Each repost should be a different variant &mdash; sites that run identical copy are easy for Google to discount, so generate a fresh one per outlet.</p><div id="ctList" class="muted">Loading&hellip;</div></div>
+</div>
 <div class="ap" id="ap-announce">
   <div class="panel"><h2>Broadcast</h2>
     <p class="lead">Email everyone who ticked "email me about new rounds and prizes", and pin the same message as an announcement on the support page. Anyone who has not opted in is skipped &mdash; that is the law (PECR), not a setting.</p>
@@ -496,4 +523,18 @@ $('bcGo').onclick=async()=>{ const aud=$('bcAud').value; $('bcErr').className='e
 
 })();
 showTab();
+
+// ---- Content studio ----
+(function(){ const s=sess(); if(!s)return; let cur=null;
+  const K={news:'News',growth:'Growth',explainer:'Explainer',founder:'Founder',data:'Data',listicle:'Listicle',howto:'How-to',opinion:'Opinion'};
+  function show(d){ cur=d; $('ctOut').style.display=''; $('ctTitle').textContent=d.title; $('ctStand').textContent=d.standfirst||''; $('ctBody').innerHTML=d.body_html; $('ctMsg').textContent=''; $('ctOut').scrollIntoView({behavior:'smooth',block:'start'}); }
+  function full(kind){ if(!cur)return ''; if(kind==='html') return '<h1>'+esc(cur.title)+'</h1>\n'+(cur.standfirst?'<p><em>'+esc(cur.standfirst)+'</em></p>\n':'')+cur.body_html; if(kind==='md') return '# '+cur.title+'\n\n'+(cur.standfirst?'*'+cur.standfirst+'*\n\n':'')+cur.body_md; const t=document.createElement('div'); t.innerHTML=cur.body_html; return cur.title+'\n\n'+(cur.standfirst?cur.standfirst+'\n\n':'')+t.innerText+'\n\nLink: '+(cur.link_url||$('ctUrl').value); }
+  async function copy(t){ try{ await navigator.clipboard.writeText(t); $('ctMsg').textContent='Copied'; }catch(e){ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); $('ctMsg').textContent='Copied'; } }
+  document.querySelectorAll('#ctOut [data-copy]').forEach(b=>b.onclick=()=>copy(full(b.dataset.copy)));
+  async function gen(){ $('ctErr').textContent=''; $('ctBusy').textContent='Writing… 20–40 seconds'; $('ctGo').disabled=true; try{ const d=await api('/api/content',{action:'generate',token:s.token,kind:$('ctKind').value,outlet:$('ctOutlet').value,tone:$('ctTone').value,words:$('ctWords').value,angle:$('ctAngle').value.trim(),anchor:$('ctAnchor').value.trim(),url:$('ctUrl').value.trim(),extra:$('ctExtra').value.trim()}); d.link_url=$('ctUrl').value.trim(); show(d); list(); }catch(e){ $('ctErr').textContent=e.message; } $('ctBusy').textContent=''; $('ctGo').disabled=false; }
+  $('ctGo').onclick=gen; $('ctAgain').onclick=gen;
+  $('ctMail').onclick=async()=>{ if(!cur||!cur.id)return; try{ await api('/api/admin',{action:'content_email',token:s.token,id:cur.id}); $('ctMsg').textContent='Emailed to your account address'; }catch(e){ $('ctMsg').textContent=e.message; } };
+  async function list(){ try{ const rows=await api('/api/content',{action:'list',token:s.token}); if(!rows.length){ $('ctList').textContent='Nothing yet.'; return; } $('ctList').innerHTML='<table class="tbl"><tr><th>Date</th><th>Type</th><th>Title</th><th></th></tr>'+rows.map(r=>'<tr><td>'+new Date(r.created_at).toLocaleDateString('en-GB')+'</td><td>'+(K[r.kind]||esc(r.kind))+'</td><td><a href="#" class="ulink" data-open="'+r.id+'">'+esc(r.title)+'</a></td><td><a href="#" class="muted" data-del="'+r.id+'">delete</a></td></tr>').join('')+'</table>'; $('ctList').querySelectorAll('[data-open]').forEach(a=>a.onclick=e=>{e.preventDefault(); show(rows.find(r=>String(r.id)===a.dataset.open));}); $('ctList').querySelectorAll('[data-del]').forEach(a=>a.onclick=async e=>{e.preventDefault(); if(!confirm('Delete this draft?'))return; await api('/api/content',{action:'delete',token:s.token,id:parseInt(a.dataset.del)}); list();}); }catch(e){ $('ctList').textContent=e.message; } }
+  list();
+})();
 </script></body></html>
