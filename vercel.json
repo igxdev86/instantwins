@@ -196,7 +196,7 @@
    "permanent": true
   },
   {
-   "source": "/:page((?!(?:index|game|prizes|signin|account|free|fair|terms|privacy|responsible-play|complaints|admin|affiliate|support|winners|how-it-works)\\.html)[a-z0-9-]+).html",
+   "source": "/:page((?!(?:index|game|prizes|signin|account|free|fair|terms|privacy|responsible-play|complaints|admin|affiliate|support|winners|how-it-works|faq|odds|sitemap|million-round|free-competitions|instant-win-competitions|instant-wins-vs-scratch-cards)\\.html)[a-z0-9-]+).html",
    "destination": "/",
    "permanent": false
   }
