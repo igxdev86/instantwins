@@ -29,7 +29,7 @@ export default async function handler(req, res) {
   const data = await r.json();
   res.setHeader('Cache-Control', 'no-store');
   if (!r.ok) return res.status(400).json({ error: friendly(data && data.message) });
-  if (b.action === 'signup' || b.action === 'setlimit' || b.action === 'setmlimit' || b.action === 'code') flushMail(e, 3).catch(() => {});
+  if (b.action === 'signup' || b.action === 'setlimit' || b.action === 'setmlimit' || b.action === 'code') flushMail(e, 5).catch(() => {});
   return res.status(200).json(data === null ? { ok: true } : data);
 }
 
