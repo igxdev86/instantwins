@@ -659,9 +659,19 @@ a.btn.lime,a.btn.lime:visited,.modal a.btn.lime{color:#0B0B10!important}a.btn:no
 #cardWidget .wpwl-control::placeholder{color:#8a8a9a}
 #cardWidget .wpwl-control:focus,#cardWidget .wpwl-control-iframe.wpwl-has-focus{outline:none;border-color:var(--lime);box-shadow:0 0 0 3px rgba(198,255,61,.35)}
 #cardWidget .wpwl-control-cardHolder{text-transform:none}
-#cardWidget .wpwl-group-expiry,#cardWidget .wpwl-group-cvv{width:48%;float:left}
-#cardWidget .wpwl-group-cvv{margin-left:4%}
-#cardWidget .wpwl-group-submit{clear:both;padding-top:4px}
+#cardWidget .wpwl-group-expiry,#cardWidget .wpwl-group-cvv{width:calc(50% - 6px);float:left;min-width:0}
+#cardWidget .wpwl-group-cvv{margin-left:12px}
+#cardWidget .wpwl-group-submit,#cardWidget .wpwl-group-cardHolder{clear:both}#cardWidget .wpwl-group-submit{padding-top:4px}
+#cardWidget .wpwl-group-expiry:after,#cardWidget .wpwl-group-cvv:after{content:'';display:table;clear:both}
+#cardWidget .wpwl-control,#cardWidget .wpwl-control-iframe{min-height:46px;line-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;position:relative;z-index:1}
+#cardWidget .wpwl-control-expiry,#cardWidget .wpwl-control-cardHolder{font-size:16px !important;letter-spacing:.04em}
+#cardWidget .wpwl-control-expiry{padding:0 12px;text-align:left}
+#cardWidget .wpwl-wrapper{position:relative}
+#cardWidget .wpwl-form:before{z-index:0}
+/* card modal: scrollable, no backdrop blur (breaks iframe hit-testing on iOS), not closed by stray taps */
+.ldm.pay{backdrop-filter:none;-webkit-backdrop-filter:none;overflow-y:auto;-webkit-overflow-scrolling:touch;align-items:start;padding:max(12px,env(safe-area-inset-top)) 0 max(24px,env(safe-area-inset-bottom))}
+.ldm.pay .modal{max-height:none;margin:auto}
+@media (max-width:480px){.ldm.pay .modal{padding:18px 14px}#cardWidget .wpwl-form{padding:14px 12px 8px}}
 #cardWidget .wpwl-button-pay{display:block;width:100%;margin:6px 0 0;padding:15px 20px;border:0;border-radius:999px;background:linear-gradient(180deg,#d9ff6a,var(--lime) 55%,#a8e52a);color:#0B0B10;font-weight:900;font-size:1.05rem;letter-spacing:.01em;box-shadow:0 10px 24px rgba(198,255,61,.35),inset 0 1px 0 rgba(255,255,255,.7);text-shadow:0 1px 0 rgba(255,255,255,.35)}
 #cardWidget .wpwl-button-pay:hover,#cardWidget .wpwl-button-pay:focus{background:linear-gradient(180deg,#e4ff8a,var(--lime) 55%,#b4f035);color:#0B0B10}
 #cardWidget .wpwl-button-pay[disabled]{opacity:.55}
