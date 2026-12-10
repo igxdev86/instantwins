@@ -11,11 +11,11 @@ export default async function handler(req, res) {
   const e = { KEY, URL };
   if (['login','signup','reset','code','codelogin'].includes(b.action) && !await allow(e, 'auth:' + ip(req), 20, 600)) return res.status(429).json({ error: 'too many attempts — try again in a few minutes' });
   let args;
-  if (b.action === 'signup') args = { p_email: String(b.email||''), p_pass: String(b.password||''), p_name: String(b.name||''), p_dob: String(b.dob||''), p_ref: String(b.ref||'') };
-  else if (b.action === 'code') args = { p_email: String(b.email||'') };
+  if (b.action === 'signup') args = { p_email: String(b.email||''), p_pass: String(b.password||''), p_name: String(b.name||''), p_dob: String(b.dob||''), p_ref: String(b.ref||''), p_ip: ip(req), p_dev: String(b.dev||'').slice(0,64) };
+  else if (b.action === 'code') args = { p_email: String(b.email||''), p_ip: ip(req), p_dev: String(b.dev||'').slice(0,64) };
   else if (b.action === 'onboard') args = { p_token: String(b.token||''), p_name: String(b.name||'').slice(0,80), p_dob: String(b.dob||''), p_gb: b.gb===true, p_limit_p: (b.limit_p===null||b.limit_p===undefined||b.limit_p==='')?null:Math.max(parseInt(b.limit_p,10)||0,0) };
   else if (b.action === 'codelogin') args = { p_email: String(b.email||''), p_code: String(b.code||'') };
-  else if (b.action === 'login') args = { p_email: String(b.email||''), p_pass: String(b.password||'') };
+  else if (b.action === 'login') args = { p_email: String(b.email||''), p_pass: String(b.password||''), p_ip: ip(req), p_dev: String(b.dev||'').slice(0,64) };
   else if (b.action === 'reset') args = { p_email: String(b.email||''), p_dob: String(b.dob||''), p_newpass: String(b.password||'') };
   else if (b.action === 'setmlimit') args = { p_token: String(b.token||''), p_limit_p: (b.limit_p===null||b.limit_p==='')?null:Math.max(parseInt(b.limit_p,10)||0,0) };
   else if (b.action === 'setlimit') args = { p_token: String(b.token||''), p_limit_p: (b.limit_p===null||b.limit_p==='')?null:Math.max(parseInt(b.limit_p,10)||0,0) };
